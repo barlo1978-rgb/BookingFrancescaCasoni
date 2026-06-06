@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Prenotazioni - Francesca Casoni</title>
+    <style>
+        /* Reset e Stili Generali */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Intestazione e Sottotitolo */
+        .header-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        /* Navigazione Data Elegante */
+        .date-navigation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            padding: 8px 16px;
+            border-radius: 50px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .date-navigation button {
+            background: #f1f5f9;
+            border: none;
+            color: #4a5568;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .date-navigation button:hover {
+            background: #cbd5e1;
+            color: #1e293b;
+        }
+
+        .date-navigation span {
+            margin: 0 20px;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        /* Contenitore e Tabella di Design */
+        .table-container {
+            width: 100%;
+            max-width: 1200px;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            font-size: 14px;
+            border-bottom: 1px solid #edf2f7;
+            border-right: 1px solid #edf2f7;
+        }
+        
+        th:last-child, td:last-child {
+            border-right: none;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        /* Colonna delle Ore */
+        td:first-child, th:first-child {
+            width: 100px;
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #64748b;
+            border-right: 2px solid #e2e8f0;
+        }
+
+        /* STATI DELLE CELLE */
+        .libero {
+            background-color: #f0fdf4; 
+            color: #16a34a;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .libero:hover {
+            background-color: #dcfce7;
+        }
+
+        .occupato {
+            background-color: #1e1e1e; 
+            color: #ffffff;
+            font-weight: 400;
+            cursor: not-allowed;
+        }
+
+        /* VISTA AMMINISTRATORE */
+        body.admin-mode .occupato {
+            background-color: #fef2f2 !important; 
+            color: #dc2626 !important;
+            cursor: default;
+        }
+
+        /* Bottone Elimina Moderno */
+        .btn-delete {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            margin-top: 6px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .btn-delete:hover {
+            background-color: #dc2626;
+        }
+
+        /* Pannello Admin in fondo */
+        .admin-panel {
+            width: 100%;
+            max-width: 1200px;
+            padding: 16px 24px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Tasti Principali Arrotondati */
+        .btn-primary {
+            background-color: #4f46e5; 
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            display: none; 
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(14, 165, 233, 0.2);
+        }
+        .btn-secondary:hover {
+            background-color: #0284c7;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Finestra Modale */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            z-index: 1000;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .modal h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #0f172a;
+        }
+        
+        .modal label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+        
+        .modal input {
+            display: block;
+            margin-bottom: 18px;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .modal input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal button {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-confirm {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-confirm:hover { background-color: #4338ca; }
+
+        .btn-cancel {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+        .btn-cancel:hover { background-color: #e2e8f0; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px); 
+            z-index: 999;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .date-navigation button, .admin-panel, .btn-delete { display: none !important; }
+            .table-container { box-shadow: none; border: none; max-width: 100%; }
+            th, td { border: 1px solid #000 !important; padding: 8px 4px; }
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>Calendario Prenotazioni - Francesca Casoni</h1>
+        <div class="subtitle">Premi per prenotare lo slot e inserisci il tuo numero di telefono</div>
+    </div>
+
+    <div class="date-navigation">
+        <button onclick="changeWeek(-7)">&lt;</button>
+        <span id="currentWeekRange">Caricamento...</span>
+        <button onclick="changeWeek(7)">&gt;</button>
+    </div>
+
+    <div class="table-container">
+        <table id="bookingTable">
+            <thead>
+                <tr id="tableHeader">
+                    <th>Ora</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+
+    <div class="admin-panel">
+        <div>
+            <strong>Area di Gestione</strong> (Accesso protetto per il titolare)
+        </div>
+        <div class="admin-actions">
+            <button id="btnExportPDF" class="btn-secondary" onclick="exportToPDF()">Esporta PDF Calendario</button>
+            <button id="toggleAdmin" class="btn-primary" onclick="handleAdminAuth()">Accedi come Amministratore</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="overlay" onclick="closeModal()"></div>
+    <div class="modal" id="bookingModal">
+        <h3>Nuova Prenotazione</h3>
+        <label>Nome Completo</label>
+        <input type="text" id="custName" placeholder="Es. Carlo Verdi">
+        
+        <label>Numero di Telefono</label>
+        <input type="tel" id="custPhone" placeholder="Es. 333 1234567">
+        
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal()">Annulla</button>
+            <button class="btn-confirm" onclick="saveBooking()">Conferma</button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURAZIONE INTERNET FIREBASE AGGIORNATA ---
+        const firebaseConfig = {
+            databaseURL: "https://booking-fra-default-rtdb.europe-west1.firebasedatabase.app/" 
+        };
+        
+        // Inizializza Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let dbPrenotazioni = {};
+        let isAdmin = false;
+        let activeSlotId = null; 
+        const CODICE_ADMIN = "1234"; 
+
+        const ore = ["8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+        let currentMonday = getMonday(new Date());
+        let giorniSettimana = [];
+
+        // ASCOLTO DATI IN TEMPO REALE
+        database.ref("prenotazioni").on("value", (snapshot) => {
+            dbPrenotazioni = snapshot.val() || {};
+            renderTable();
+        });
+
+        function getMonday(d) {
+            d = new Date(d);
+            let day = d.getDay();
+            let diff = d.getDate() - day + (day === 0 ? -6 : 1); 
+            return new Date(d.setDate(diff));
+        }
+
+        function updateWeekDays() {
+            giorniSettimana = [];
+            for (let i = 0; i < 5; i++) {
+                let nextDay = new Date(currentMonday);
+                nextDay.setDate(currentMonday.getDate() + i);
+                
+                let yyyy = nextDay.getFullYear();
+                let mm = String(nextDay.getMonth() + 1).padStart(2, '0');
+                let dd = String(nextDay.getDate()).padStart(2, '0');
+                giorniSettimana.push(`${yyyy}-${mm}-${dd}`);
+            }
+            document.getElementById("currentWeekRange").textContent = `${giorniSettimana[0]} - ${giorniSettimana[4]}`;
+        }
+
+        function changeWeek(daysOffset) {
+            currentMonday.setDate(currentMonday.getDate() + daysOffset);
+            renderTable();
+        }
+
+        function renderTable() {
+            updateWeekDays();
+
+            const headerRow = document.getElementById("tableHeader");
+            headerRow.innerHTML = "<th>Ora</th>"; 
+            giorniSettimana.forEach(giorno => {
+                let th = document.createElement("th");
+                th.textContent = giorno;
+                headerRow.appendChild(th);
+            });
+
+            const tbody = document.querySelector("#bookingTable tbody");
+            tbody.innerHTML = "";
+
+            ore.forEach(ora => {
+                let tr = document.createElement("tr");
+                
+                let tdOra = document.createElement("td");
+                tdOra.textContent = ora;
+                tr.appendChild(tdOra);
+
+                giorniSettimana.forEach(giorno => {
+                    let td = document.createElement("td");
+                    let slotId = `${giorno}_${ora}`;
+                    td.setAttribute("data-id", slotId);
+
+                    if (dbPrenotazioni[slotId]) {
+                        let info = dbPrenotazioni[slotId];
+                        
+                        if (isAdmin) {
+                            td.className = "occupato"; 
+                            td.innerHTML = `<div><strong>${info.nome}</strong><br><span style="font-size:12px; opacity:0.8;">${info.telefono}</span></div>`;
+                            
+                            let btnDelete = document.createElement("button");
+                            btnDelete.className = "btn-delete";
+                            btnDelete.textContent = "Elimina";
+                            btnDelete.onclick = (e) => {
+                                e.stopPropagation(); 
+                                deleteBooking(slotId);
+                            };
+                            td.appendChild(btnDelete);
+                        } else {
+                            td.className = "occupato";
+                            td.textContent = "Occupato";
+                        }
+                    } else {
+                        td.className = "libero";
+                        td.textContent = "Libero";
+                        td.onclick = () => openModal(slotId);
+                    }
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openModal(slotId) {
+            if(isAdmin) return; 
+            activeSlotId = slotId;
+            document.getElementById("bookingModal").style.display = "block";
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("bookingModal").style.display = "none";
+            document.getElementById("overlay").style.display = "none";
+            document.getElementById("custName").value = "";
+            document.getElementById("custPhone").value = "";
+        }
+
+        function saveBooking() {
+            let nome = document.getElementById("custName").value.trim();
+            let telefono = document.getElementById("custPhone").value.trim();
+
+            if (nome === "" || telefono === "") {
+                alert("Per favore, compila tutti i campi.");
+                return;
+            }
+
+            database.ref("prenotazioni/" + activeSlotId).set({
+                nome: nome,
+                telefono: telefono
+            }).then(() => {
+                closeModal();
+            }).catch((error) => {
+                alert("Errore durante il salvataggio: " + error.message);
+            });
+        }
+
+        function deleteBooking(slotId) {
+            if (confirm("Vuoi davvero cancellare la prenotazione di " + dbPrenotazioni[slotId].nome + "?")) {
+                database.ref("prenotazioni/" + slotId).remove();
+            }
+        }
+
+        function handleAdminAuth() {
+            const btn = document.getElementById("toggleAdmin");
+            const btnPDF = document.getElementById("btnExportPDF");
+            const body = document.body;
+
+            if (!isAdmin) {
+                let inserito = prompt("Inserisci il codice numerico di sblocco amministratore:");
+                if (inserito === null) return; 
+
+                if (inserito === CODICE_ADMIN) {
+                    isAdmin = true;
+                    body.classList.add("admin-mode");
+                    btn.textContent = "Esci da Admin";
+                    btn.style.backgroundColor = "#1e293b"; 
+                    btnPDF.style.display = "inline-block"; 
+                } else {
+                    alert("Codice errato. Accesso negato.");
+                }
+            } else {
+                isAdmin = false;
+                body.classList.remove("admin-mode");
+                btn.textContent = "Accedi come Amministratore";
+                btn.style.backgroundColor = ""; 
+                btnPDF.style.display = "none"; 
+            }
+            renderTable();
+        }
+
+        function exportToPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
